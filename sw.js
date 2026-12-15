@@ -1,5 +1,5 @@
 /* Guarda o app no tablet para funcionar sem internet. */
-const VERSAO = 'mercadinho-v3';
+const VERSAO = 'mercadinho-v5';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/dados.js', 'js/leitor.js', 'js/pagamento.js', 'js/folha.js', 'js/app.js',

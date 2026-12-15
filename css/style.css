@@ -254,3 +254,32 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 }
 .secao small { font-size: 11px; font-weight: 800; line-height: 1.1; max-width: 80px; text-align: center; white-space: normal; }
 .secao.sel { border-color: var(--laranja); background: #ffe1d6; }
+
+/* Cartões NFC */
+.menu-extra { text-align: center; margin-top: 28px; }
+.menu-extra .botao { font-size: 22px; }
+.nfc-status { text-align: center; font-weight: 800; color: #6c5ce7; margin: 0 0 12px; animation: pisca 1.6s infinite; }
+@keyframes pisca { 50% { opacity: .45; } }
+.nfc { max-width: 760px; margin: 0 auto; text-align: center; }
+.nfc-texto { font-size: 26px; font-weight: 800; }
+.nfc-aviso { background: #fff; border-radius: var(--raio); padding: 24px; font-size: 22px; font-weight: 700; border: 4px dashed var(--amarelo); }
+.nfc-formas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 10px; }
+.nfc-forma { background: var(--cor); color: #fff; font-size: 56px; display: flex; flex-direction: column; align-items: center; padding: 22px 10px; }
+.nfc-forma span { font-size: 28px; }
+.nfc-esperando { background: #fff; border-radius: 28px; padding: 24px; box-shadow: 0 6px 0 #f0dfca; }
+.nfc-onda { font-size: 90px; animation: balanca 1s infinite alternate; }
+@keyframes balanca { to { transform: scale(1.15); } }
+#nfc-testar { margin-top: 30px; }
+
+/* Abas da tela Imprimir */
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.aba { border: 4px solid transparent; border-radius: var(--raio); padding: 16px; font-size: 22px; font-weight: 800; background: #fff; box-shadow: 0 5px 0 #f0dfca; }
+.aba.sel { border-color: var(--laranja); background: #ffe1d6; }
+.barra-etiquetas { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.barra-etiquetas .botao { font-size: 18px; padding: 10px 16px; }
+.contador { font-weight: 800; font-size: 20px; }
+.etiqueta { position: relative; }
+.etiqueta .marca { position: absolute; top: -12px; right: -8px; font-size: 26px; }
+@media print {
+  .abas, .barra-etiquetas, .aba-conteudo > .dica, .etiqueta .marca { display: none !important; }
+}
