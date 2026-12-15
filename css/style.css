@@ -226,6 +226,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 }
 
 @media print {
+  html, body { height: auto; }
   body { background: #fff; font-size: 12pt; }
   .tela { display: none !important; padding: 0; min-height: 0; }
   #tela-imprimir { display: block !important; }
