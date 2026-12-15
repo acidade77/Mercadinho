@@ -4,8 +4,46 @@
   const $$ = sel => Array.from(document.querySelectorAll(sel));
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const EMOJIS = ['🍎', '🍌', '🍇', '🍓', '🍉', '🥕', '🍅', '🥦', '🍞', '🧀', '🥚', '🥛',
-    '🧃', '🍫', '🍬', '🍭', '🍪', '🍩', '🍦', '🍕', '🍔', '🍟', '🧸', '🧼'];
+  // Desenhos dos produtos, separados por seção do mercado. O nome é sugerido ao tocar no desenho.
+  const SECOES = [
+    { nome: 'Frutas', icone: '🍎', itens: [
+      ['🍎', 'Maçã'], ['🍏', 'Maçã verde'], ['🍐', 'Pera'], ['🍊', 'Laranja'], ['🍋', 'Limão'], ['🍌', 'Banana'],
+      ['🍉', 'Melancia'], ['🍇', 'Uva'], ['🍓', 'Morango'], ['🫐', 'Mirtilo'], ['🍈', 'Melão'], ['🍒', 'Cereja'],
+      ['🍑', 'Pêssego'], ['🥭', 'Manga'], ['🍍', 'Abacaxi'], ['🥥', 'Coco'], ['🥝', 'Kiwi'], ['🥑', 'Abacate']] },
+    { nome: 'Verduras e legumes', icone: '🥕', itens: [
+      ['🥕', 'Cenoura'], ['🍅', 'Tomate'], ['🥦', 'Brócolis'], ['🥬', 'Alface'], ['🥒', 'Pepino'], ['🌶️', 'Pimenta'],
+      ['🫑', 'Pimentão'], ['🌽', 'Milho'], ['🧅', 'Cebola'], ['🧄', 'Alho'], ['🥔', 'Batata'], ['🍠', 'Batata-doce'],
+      ['🍆', 'Berinjela'], ['🍄', 'Cogumelo'], ['🫛', 'Ervilha'], ['🫘', 'Feijão']] },
+    { nome: 'Açougue e peixaria', icone: '🥩', itens: [
+      ['🥩', 'Carne'], ['🍗', 'Frango'], ['🍖', 'Costela'], ['🥓', 'Bacon'], ['🌭', 'Salsicha'], ['🐟', 'Peixe'],
+      ['🍤', 'Camarão'], ['🦀', 'Caranguejo'], ['🦑', 'Lula'], ['🐙', 'Polvo']] },
+    { nome: 'Frios e laticínios', icone: '🧀', itens: [
+      ['🥛', 'Leite'], ['🧀', 'Queijo'], ['🧈', 'Manteiga'], ['🥚', 'Ovos'], ['🍳', 'Ovo frito'], ['🥪', 'Presunto']] },
+    { nome: 'Sorvetes e doces', icone: '🍦', itens: [
+      ['🍦', 'Sorvete de casquinha'], ['🍨', 'Sorvete de pote'], ['🍧', 'Raspadinha'], ['🍫', 'Chocolate'],
+      ['🍬', 'Bala'], ['🍭', 'Pirulito'], ['🍮', 'Pudim'], ['🍯', 'Mel'], ['🍿', 'Pipoca'], ['🧁', 'Cupcake'],
+      ['🍰', 'Bolo'], ['🎂', 'Bolo de aniversário'], ['🍩', 'Rosquinha'], ['🍪', 'Biscoito']] },
+    { nome: 'Padaria', icone: '🍞', itens: [
+      ['🍞', 'Pão de forma'], ['🥖', 'Pão francês'], ['🥐', 'Croissant'], ['🥯', 'Rosca'], ['🧇', 'Waffle'],
+      ['🥞', 'Panqueca'], ['🥧', 'Torta'], ['🫓', 'Pão sírio']] },
+    { nome: 'Mercearia', icone: '🥫', itens: [
+      ['🍚', 'Arroz'], ['🍝', 'Macarrão'], ['🥫', 'Molho de tomate'], ['🫙', 'Pote de conserva'], ['🧂', 'Sal'],
+      ['🥣', 'Cereal'], ['🌾', 'Farinha'], ['🫒', 'Azeitona'], ['🥜', 'Amendoim'], ['🌰', 'Castanha'], ['🍜', 'Miojo'], ['☕', 'Café']] },
+    { nome: 'Bebidas', icone: '🧃', itens: [
+      ['🧃', 'Suco de caixinha'], ['🥤', 'Refrigerante'], ['🧋', 'Chá gelado'], ['🍵', 'Chá'], ['🧉', 'Chimarrão'],
+      ['💧', 'Água'], ['🥥', 'Água de coco'], ['🍹', 'Suco natural']] },
+    { nome: 'Lanches e congelados', icone: '🍕', itens: [
+      ['🍕', 'Pizza'], ['🍔', 'Hambúrguer'], ['🍟', 'Batata frita'], ['🌮', 'Taco'], ['🌯', 'Wrap'], ['🥗', 'Salada'],
+      ['🍱', 'Marmita'], ['🍣', 'Sushi'], ['🥟', 'Pastel'], ['🧊', 'Gelo'], ['🍲', 'Sopa']] },
+    { nome: 'Limpeza e higiene', icone: '🧼', itens: [
+      ['🧼', 'Sabonete'], ['🧽', 'Esponja'], ['🧴', 'Xampu'], ['🧻', 'Papel higiênico'], ['🪥', 'Escova de dente'],
+      ['🫧', 'Detergente'], ['🧹', 'Vassoura'], ['🪣', 'Balde'], ['🧺', 'Sabão em pó'], ['🧤', 'Luva de limpeza'],
+      ['🗑️', 'Saco de lixo'], ['🧷', 'Fralda'], ['🪒', 'Barbeador'], ['🦷', 'Pasta de dente']] },
+    { nome: 'Outros', icone: '🧸', itens: [
+      ['🧸', 'Ursinho'], ['🎈', 'Balão'], ['⚽', 'Bola'], ['🖍️', 'Giz de cera'], ['📒', 'Caderno'], ['✏️', 'Lápis'],
+      ['🦴', 'Ração de cachorro'], ['🐟', 'Ração de peixe'], ['💐', 'Flores'], ['🔋', 'Pilha'], ['🕯️', 'Vela'], ['🛒', 'Outro produto']] },
+  ];
+  const EMOJIS = SECOES.flatMap(s => s.itens.map(i => i[0]));
 
   /* ---------- Sons e voz ---------- */
   let audio;
@@ -82,13 +120,32 @@
   let editando = null;
   let emojiEscolhido = EMOJIS[0];
 
+  let secaoAberta = 0;
+  let nomeSugerido = '';
+
   function desenharEmojis() {
-    $('#emojis').innerHTML = EMOJIS.map(e =>
-      `<button type="button" class="emoji-op ${e === emojiEscolhido ? 'sel' : ''}" data-e="${e}">${e}</button>`).join('');
-    $$('#emojis .emoji-op').forEach(b => b.addEventListener('click', () => {
-      emojiEscolhido = b.dataset.e;
+    $('#secoes').innerHTML = SECOES.map((s, i) =>
+      `<button type="button" class="secao ${i === secaoAberta ? 'sel' : ''}" data-secao="${i}" title="${s.nome}">${s.icone}<small>${s.nome}</small></button>`).join('');
+    $$('#secoes .secao').forEach(b => b.addEventListener('click', () => {
+      secaoAberta = Number(b.dataset.secao);
       desenharEmojis();
     }));
+    $('#emojis').innerHTML = SECOES[secaoAberta].itens.map(([e, nome]) =>
+      `<button type="button" class="emoji-op ${e === emojiEscolhido ? 'sel' : ''}" data-e="${e}" data-nome="${esc(nome)}" title="${esc(nome)}">${e}</button>`).join('');
+    $$('#emojis .emoji-op').forEach(b => b.addEventListener('click', () => {
+      emojiEscolhido = b.dataset.e;
+      // Sugere o nome, sem apagar o que a criança já escreveu.
+      const campo = $('#campo-nome');
+      if (!campo.value.trim() || campo.value === nomeSugerido) {
+        campo.value = nomeSugerido = b.dataset.nome;
+      }
+      desenharEmojis();
+    }));
+  }
+
+  function secaoDoEmoji(e) {
+    const i = SECOES.findIndex(s => s.itens.some(it => it[0] === e));
+    return i >= 0 ? i : 0;
   }
 
   function abrirFormulario(id) {
@@ -97,7 +154,9 @@
     $('#campo-nome').value = editando ? editando.nome : '';
     $('#campo-preco').value = editando ? String(editando.preco.toFixed(2)).replace('.', ',') : '';
     $('#campo-validade').value = editando ? (editando.validade || '') : '';
-    emojiEscolhido = editando ? (editando.emoji || EMOJIS[0]) : EMOJIS[0];
+    emojiEscolhido = editando ? (editando.emoji || EMOJIS[0]) : '';
+    secaoAberta = editando ? secaoDoEmoji(emojiEscolhido) : 0;
+    nomeSugerido = '';
     $('#btn-apagar').hidden = !editando;
     desenharEmojis();
     dlgProduto.showModal();
@@ -121,7 +180,7 @@
     if (!nome) { avisar('Escreva o nome do produto ✏️', 'ruim'); return; }
     if (!Number.isFinite(preco)) { avisar('O preço precisa ser um número, ex.: 2,50', 'ruim'); return; }
     const p = Object.assign({}, editando || {}, {
-      nome, preco, validade: $('#campo-validade').value || '', emoji: emojiEscolhido,
+      nome, preco, validade: $('#campo-validade').value || '', emoji: emojiEscolhido || '🛒',
     });
     Dados.salvarProduto(p);
     dlgProduto.close();
