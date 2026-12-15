@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#ff7a59">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mercadinho">
+  <title>Mercadinho</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ======== INÍCIO ======== -->
+  <section id="tela-inicio" class="tela ativa">
+    <header class="topo topo-inicio">
+      <h1>🛒 <span id="nome-loja">Mercadinho</span></h1>
+    </header>
+    <div class="menu-grande">
+      <button class="botao-menu cor-vender" data-ir="vender">
+        <span class="emoji">🛍️</span><span>Vender</span>
+      </button>
+      <button class="botao-menu cor-produtos" data-ir="produtos">
+        <span class="emoji">🍎</span><span>Produtos</span>
+      </button>
+      <button class="botao-menu cor-imprimir" data-ir="imprimir">
+        <span class="emoji">🖨️</span><span>Imprimir</span>
+      </button>
+      <button class="botao-menu cor-caixa" data-ir="caixa">
+        <span class="emoji">💰</span><span>Meu caixa</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======== PRODUTOS (tabela de preços) ======== -->
+  <section id="tela-produtos" class="tela">
+    <header class="topo">
+      <button class="voltar" data-ir="inicio" aria-label="Voltar">⬅️</button>
+      <h2>🍎 Meus produtos</h2>
+      <button class="botao acao" id="btn-novo-produto">➕ Novo</button>
+    </header>
+    <div id="lista-produtos" class="lista-produtos"></div>
+    <p id="sem-produtos" class="vazio">Ainda não tem produtos.<br>Toque em <b>➕ Novo</b> para cadastrar!</p>
+  </section>
+
+  <!-- Formulário de produto (janela) -->
+  <dialog id="dlg-produto" class="janela">
+    <form id="form-produto" method="dialog">
+      <h2 id="titulo-form">Novo produto</h2>
+      <label>Escolha um desenho</label>
+      <div id="emojis" class="emojis"></div>
+      <label for="campo-nome">Nome do produto</label>
+      <input id="campo-nome" name="nome" required maxlength="30" autocomplete="off" placeholder="Ex.: Maçã">
+      <label for="campo-preco">Preço (R$)</label>
+      <input id="campo-preco" name="preco" required inputmode="decimal" autocomplete="off" placeholder="Ex.: 2,50">
+      <label for="campo-validade">Validade</label>
+      <input id="campo-validade" name="validade" type="date">
+      <div class="botoes-form">
+        <button type="button" class="botao cinza" id="btn-cancelar">Cancelar</button>
+        <button type="button" class="botao vermelho" id="btn-apagar">🗑️ Apagar</button>
+        <button type="submit" class="botao verde" id="btn-salvar">✅ Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ======== VENDER ======== -->
+  <section id="tela-vender" class="tela">
+    <header class="topo">
+      <button class="voltar" data-ir="inicio" aria-label="Voltar">⬅️</button>
+      <h2>🛍️ Vender</h2>
+      <button class="botao cinza" id="btn-limpar-carrinho">🧹 Limpar</button>
+    </header>
+    <div class="venda">
+      <div class="coluna-leitor">
+        <div class="leitor" id="leitor-venda">
+          <video playsinline muted></video>
+          <div class="mira"></div>
+          <div class="aviso-camera">Toque para ligar a câmera 📷</div>
+        </div>
+        <p class="dica">Mostre o QR code do produto para a câmera</p>
+        <button class="botao amarelo" id="btn-escolher-produto">👆 Escolher na lista</button>
+      </div>
+      <div class="coluna-carrinho">
+        <ul id="carrinho" class="carrinho"></ul>
+        <p id="carrinho-vazio" class="vazio">O carrinho está vazio 🧺</p>
+        <div class="total">Total: <b id="total-venda">R$ 0,00</b></div>
+        <button class="botao verde gigante" id="btn-finalizar">💳 Finalizar venda</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Escolher produto manualmente -->
+  <dialog id="dlg-escolher" class="janela">
+    <h2>Toque no produto</h2>
+    <div id="grade-escolher" class="grade-escolher"></div>
+    <div class="botoes-form"><button class="botao cinza" id="btn-fechar-escolher">Fechar</button></div>
+  </dialog>
+
+  <!-- ======== PAGAMENTO ======== -->
+  <section id="tela-pagar" class="tela">
+    <header class="topo">
+      <button class="voltar" id="btn-voltar-pagar" aria-label="Voltar">⬅️</button>
+      <h2>💳 Pagamento</h2>
+      <span></span>
+    </header>
+    <div class="pagar">
+      <div class="valor-pagar">
+        <span>Valor a pagar</span>
+        <b id="valor-pagar">R$ 0,00</b>
+      </div>
+      <div class="leitor" id="leitor-pagar">
+        <video playsinline muted></video>
+        <div class="mira"></div>
+        <div class="aviso-camera">Toque para ligar a câmera 📷</div>
+      </div>
+      <p class="dica">Mostre o cartão de pagamento para a câmera</p>
+      <div class="formas">
+        <button class="botao forma pix" data-pagar="PIX">💠 Pix</button>
+        <button class="botao forma credito" data-pagar="CREDITO">💳 Crédito</button>
+        <button class="botao forma debito" data-pagar="DEBITO">🏧 Débito</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pagamento aprovado -->
+  <dialog id="dlg-aprovado" class="janela aprovado">
+    <div class="festa">🎉</div>
+    <h2>Pagamento aprovado!</h2>
+    <p id="texto-aprovado"></p>
+    <button class="botao verde gigante" id="btn-nova-venda">🛍️ Nova venda</button>
+  </dialog>
+
+  <!-- ======== IMPRIMIR ======== -->
+  <section id="tela-imprimir" class="tela">
+    <header class="topo">
+      <button class="voltar" data-ir="inicio" aria-label="Voltar">⬅️</button>
+      <h2>🖨️ Imprimir</h2>
+      <button class="botao acao" id="btn-imprimir">🖨️ Imprimir</button>
+    </header>
+    <div class="opcoes-impressao">
+      <label class="opcao"><input type="checkbox" id="imp-produtos" checked> Etiquetas dos produtos</label>
+      <label class="opcao"><input type="checkbox" id="imp-cartoes" checked> Cartões de pagamento</label>
+    </div>
+    <div class="enviar-etiquetas">
+      <button class="botao whats" id="btn-whatsapp">📲 Enviar etiquetas pelo WhatsApp</button>
+      <p class="dica">Toque numa etiqueta para tirar ou colocar ela na folha.</p>
+    </div>
+    <div id="area-impressao" class="area-impressao"></div>
+  </section>
+
+  <!-- ======== CAIXA ======== -->
+  <section id="tela-caixa" class="tela">
+    <header class="topo">
+      <button class="voltar" data-ir="inicio" aria-label="Voltar">⬅️</button>
+      <h2>💰 Meu caixa</h2>
+      <span></span>
+    </header>
+    <div class="resumo-caixa" id="resumo-caixa"></div>
+    <ul id="lista-vendas" class="lista-vendas"></ul>
+    <details class="ajustes">
+      <summary>⚙️ Ajustes (para adultos)</summary>
+      <label for="campo-loja">Nome da loja</label>
+      <input id="campo-loja" maxlength="24" placeholder="Mercadinho">
+      <div class="botoes-ajustes">
+        <button class="botao cinza" id="btn-backup">💾 Salvar cópia dos dados</button>
+        <label class="botao cinza">📂 Restaurar cópia<input type="file" id="arquivo-backup" accept="application/json,.json" hidden></label>
+        <button class="botao vermelho" id="btn-zerar-caixa">🧹 Apagar vendas</button>
+      </div>
+    </details>
+  </section>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="vendor/jsQR.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/leitor.js"></script>
+  <script src="js/pagamento.js"></script>
+  <script src="js/folha.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
