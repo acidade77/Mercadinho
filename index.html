@@ -33,6 +33,9 @@
         <span class="emoji">💰</span><span>Meu caixa</span>
       </button>
     </div>
+    <div class="menu-extra">
+      <button class="botao cinza" data-ir="nfc">📶 Cartões NFC</button>
+    </div>
   </section>
 
   <!-- ======== PRODUTOS (tabela de preços) ======== -->
@@ -112,6 +115,7 @@
         <span>Valor a pagar</span>
         <b id="valor-pagar">R$ 0,00</b>
       </div>
+      <p class="nfc-status" id="nfc-pagar" hidden>📶 Encoste o cartão NFC atrás do tablet</p>
       <div class="leitor" id="leitor-pagar">
         <video playsinline muted></video>
         <div class="mira"></div>
@@ -150,6 +154,36 @@
       <p class="dica">Toque numa etiqueta para tirar ou colocar ela na folha.</p>
     </div>
     <div id="area-impressao" class="area-impressao"></div>
+  </section>
+
+  <!-- ======== CARTÕES NFC ======== -->
+  <section id="tela-nfc" class="tela">
+    <header class="topo">
+      <button class="voltar" data-ir="inicio" aria-label="Voltar">⬅️</button>
+      <h2>📶 Cartões NFC</h2>
+      <span></span>
+    </header>
+    <div class="nfc">
+      <p id="nfc-sem-suporte" class="nfc-aviso" hidden></p>
+      <div id="nfc-gravar">
+        <p class="nfc-texto">Qual cartão você quer criar?</p>
+        <div class="nfc-formas">
+          <button class="botao nfc-forma" data-gravar="PIX" style="--cor:#32bcad">💠<span>Pix</span></button>
+          <button class="botao nfc-forma" data-gravar="CREDITO" style="--cor:#6c5ce7">💳<span>Crédito</span></button>
+          <button class="botao nfc-forma" data-gravar="DEBITO" style="--cor:#0984e3">🏧<span>Débito</span></button>
+        </div>
+        <p class="dica">Use cartões ou adesivos NFC do tipo NTAG213 ou NTAG215. Dá para colar atrás dos cartões impressos.</p>
+      </div>
+      <div id="nfc-esperando" class="nfc-esperando" hidden>
+        <div class="nfc-onda">📶</div>
+        <p class="nfc-texto">Encoste o cartão <b id="nfc-qual"></b> atrás do tablet e segure um pouquinho…</p>
+        <button class="botao cinza" id="btn-nfc-cancelar">Cancelar</button>
+      </div>
+      <div id="nfc-testar">
+        <button class="botao amarelo" id="btn-nfc-testar">🔍 Testar um cartão NFC</button>
+        <p id="nfc-resultado" class="nfc-texto"></p>
+      </div>
+    </div>
   </section>
 
   <!-- ======== CAIXA ======== -->

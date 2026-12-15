@@ -88,11 +88,14 @@
   function irPara(nome) {
     $$('.tela').forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + nome));
     Object.entries(leitores).forEach(([tela, l]) => { if (tela !== nome) l.desligar(); });
+    if (nome !== 'pagar') Pagamento.Nfc.parar();
+    if (nome !== 'nfc') pararGravacao();
     if (nome === 'produtos') desenharProdutos();
     if (nome === 'vender') { desenharCarrinho(); leitores.vender.ligar(); }
     if (nome === 'pagar') { leitores.pagar.esquecerUltimo(); leitores.pagar.ligar(); }
     if (nome === 'imprimir') desenharImpressao();
     if (nome === 'caixa') desenharCaixa();
+    if (nome === 'nfc') prepararTelaNfc();
     if (nome === 'inicio') $('#nome-loja').textContent = Dados.loja;
     window.scrollTo(0, 0);
   }
@@ -278,7 +281,15 @@
     if (!carrinho.length) return;
     $('#valor-pagar').textContent = Dados.moeda(totalCarrinho());
     irPara('pagar');
+    ouvirNfcNoPagamento(); // precisa começar aqui, no toque do botão
   });
+
+  function ouvirNfcNoPagamento() {
+    const status = $('#nfc-pagar');
+    status.hidden = !Pagamento.Nfc.disponivel;
+    if (!Pagamento.Nfc.disponivel) return;
+    Pagamento.Nfc.ouvir(aoLerNoPagamento, msg => { avisar(msg, 'ruim'); status.hidden = true; });
+  }
 
   /* ---------- Pagamento ---------- */
   let pagando = false;
@@ -286,6 +297,7 @@
     if (pagando || !carrinho.length) return;
     pagando = true;
     leitores.pagar.desligar();
+    Pagamento.Nfc.parar();
     const total = totalCarrinho();
     const info = Pagamento.FORMAS[forma];
     Dados.registrarVenda({ itens: carrinho, total, forma });
@@ -313,6 +325,66 @@
     pagando = false;
     leitores.vender.esquecerUltimo();
     irPara('vender');
+  });
+
+  /* ---------- Cartões NFC ---------- */
+  let gravacao = null; // AbortController da gravação em andamento
+
+  function pararGravacao() {
+    if (gravacao) gravacao.abort();
+    gravacao = null;
+    $('#nfc-esperando').hidden = true;
+    $('#nfc-gravar').hidden = !Pagamento.Nfc.disponivel;
+  }
+
+  function prepararTelaNfc() {
+    const ok = Pagamento.Nfc.disponivel;
+    $('#nfc-sem-suporte').hidden = ok;
+    $('#nfc-sem-suporte').textContent = ok ? '' : Pagamento.Nfc.motivo();
+    $('#nfc-gravar').hidden = !ok;
+    $('#nfc-testar').hidden = !ok;
+    $('#nfc-esperando').hidden = true;
+    $('#nfc-resultado').textContent = '';
+  }
+
+  $$('[data-gravar]').forEach(b => b.addEventListener('click', async () => {
+    const forma = b.dataset.gravar;
+    const info = Pagamento.FORMAS[forma];
+    Pagamento.Nfc.parar();
+    pararGravacao();
+    gravacao = new AbortController();
+    const minha = gravacao;
+    $('#nfc-qual').textContent = info.nome;
+    $('#nfc-gravar').hidden = true;
+    $('#nfc-esperando').hidden = false;
+    try {
+      await Pagamento.Nfc.gravar(forma, minha.signal);
+      somFesta();
+      falar(`Cartão ${info.nome} pronto!`);
+      avisar(`${info.emoji} Cartão ${info.nome} gravado!`, 'bom');
+    } catch (e) {
+      if (e.name !== 'AbortError') { somErro(); avisar(Pagamento.Nfc.motivo(e), 'ruim'); }
+    }
+    if (gravacao === minha) pararGravacao();
+  }));
+  $('#btn-nfc-cancelar').addEventListener('click', pararGravacao);
+
+  $('#btn-nfc-testar').addEventListener('click', () => {
+    pararGravacao();
+    const r = $('#nfc-resultado');
+    r.textContent = '📶 Encoste o cartão atrás do tablet…';
+    Pagamento.Nfc.ouvir(texto => {
+      const forma = Pagamento.reconhecer(texto);
+      if (forma) {
+        const info = Pagamento.FORMAS[forma];
+        somOk();
+        r.textContent = `✅ Esse é o cartão ${info.emoji} ${info.nome}!`;
+      } else {
+        somErro();
+        r.textContent = '🤔 Esse cartão ainda não é do mercadinho. Grave ele acima.';
+      }
+      Pagamento.Nfc.parar();
+    }, msg => { r.textContent = msg; });
   });
 
   /* ---------- Impressão ---------- */

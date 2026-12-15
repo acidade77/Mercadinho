@@ -91,9 +91,15 @@ Texto gravado nos QR codes:
 - Produto: `MERCADINHO:P:<id do produto>`
 - Pagamento: `MERCADINHO:PAG:PIX`, `MERCADINHO:PAG:CREDITO` ou `MERCADINHO:PAG:DEBITO`
 
-### Próximo passo: pagamento por NFC
+## Pagamento por NFC (tablet Android)
 
-Todo pagamento passa por `Pagamento.reconhecer(texto)` em `js/pagamento.js`. Para usar NFC basta gravar
-o mesmo texto dos cartões (ex.: `MERCADINHO:PAG:CREDITO`) em etiquetas NFC e ler com a Web NFC
-(`NDEFReader`), que existe no Chrome do Android. O esboço está comentado no próprio arquivo.
-Observação: Web NFC não funciona no iPad.
+Além do QR code, dá para pagar encostando um cartão NFC no tablet. Funciona **só no Chrome de tablets Android com NFC** (iPad não aceita).
+
+1. Compre cartões ou adesivos NFC do tipo **NTAG213** ou **NTAG215** (um para cada forma de pagamento). Dá para colar atrás dos cartões impressos.
+2. No tablet, ligue o NFC (Configurações do Android → Conexões → NFC).
+3. No app, toque em **📶 Cartões NFC**, escolha Pix, Crédito ou Débito e encoste o cartão atrás do tablet. O app grava a forma de pagamento no cartão. Se perder um, é só gravar outro.
+4. Use **🔍 Testar um cartão NFC** para ver qual cartão é qual.
+5. Na venda, ao tocar em **Finalizar venda**, é só encostar o cartão NFC. A câmera com QR code continua funcionando junto.
+
+Para quem for mexer no código: o cartão NFC guarda um registro de texto com o mesmo conteúdo do QR code
+(ex.: `MERCADINHO:PAG:CREDITO`), lido e gravado com a Web NFC (`NDEFReader`) em `js/pagamento.js`.
