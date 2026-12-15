@@ -1,0 +1,363 @@
+/* Mercadinho: telas e regras da brincadeira. */
+(function () {
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const EMOJIS = ['🍎', '🍌', '🍇', '🍓', '🍉', '🥕', '🍅', '🥦', '🍞', '🧀', '🥚', '🥛',
+    '🧃', '🍫', '🍬', '🍭', '🍪', '🍩', '🍦', '🍕', '🍔', '🍟', '🧸', '🧼'];
+
+  /* ---------- Sons e voz ---------- */
+  let audio;
+  function bip(freq = 880, dur = 0.12, tipo = 'sine') {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator();
+      const g = audio.createGain();
+      o.type = tipo;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.25, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+      o.connect(g).connect(audio.destination);
+      o.start();
+      o.stop(audio.currentTime + dur);
+    } catch (e) { /* sem som, tudo bem */ }
+  }
+  const somOk = () => bip(1046, 0.12);
+  const somErro = () => { bip(220, 0.2, 'square'); };
+  const somFesta = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => bip(f, 0.15), i * 110));
+
+  function falar(texto) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR';
+    u.rate = 1;
+    speechSynthesis.speak(u);
+  }
+
+  let tempoAviso;
+  function avisar(texto, tipo = '') {
+    const a = $('#aviso');
+    a.textContent = texto;
+    a.className = 'aviso mostrar ' + tipo;
+    clearTimeout(tempoAviso);
+    tempoAviso = setTimeout(() => { a.className = 'aviso'; }, 2200);
+  }
+
+  /* ---------- Navegação ---------- */
+  const leitores = {};
+  function irPara(nome) {
+    $$('.tela').forEach(t => t.classList.toggle('ativa', t.id === 'tela-' + nome));
+    Object.entries(leitores).forEach(([tela, l]) => { if (tela !== nome) l.desligar(); });
+    if (nome === 'produtos') desenharProdutos();
+    if (nome === 'vender') { desenharCarrinho(); leitores.vender.ligar(); }
+    if (nome === 'pagar') { leitores.pagar.esquecerUltimo(); leitores.pagar.ligar(); }
+    if (nome === 'imprimir') desenharImpressao();
+    if (nome === 'caixa') desenharCaixa();
+    if (nome === 'inicio') $('#nome-loja').textContent = Dados.loja;
+    window.scrollTo(0, 0);
+  }
+  $$('[data-ir]').forEach(b => b.addEventListener('click', () => irPara(b.dataset.ir)));
+
+  /* ---------- Produtos ---------- */
+  function cartaoProduto(p) {
+    const venc = Dados.vencido(p);
+    return `
+      <span class="emoji-produto">${esc(p.emoji || '🛒')}</span>
+      <span class="nome">${esc(p.nome)}</span>
+      <span class="preco">${Dados.moeda(p.preco)}</span>
+      ${p.validade ? `<span class="validade ${venc ? 'vencido' : ''}">${venc ? '⚠️ Vencido' : 'Val.'} ${Dados.formatarData(p.validade)}</span>` : ''}`;
+  }
+
+  function desenharProdutos() {
+    const lista = Dados.produtos();
+    $('#lista-produtos').innerHTML = lista.map(p =>
+      `<button class="produto" data-id="${p.id}">${cartaoProduto(p)}</button>`).join('');
+    $('#sem-produtos').hidden = lista.length > 0;
+    $$('#lista-produtos .produto').forEach(b => b.addEventListener('click', () => abrirFormulario(b.dataset.id)));
+  }
+
+  const dlgProduto = $('#dlg-produto');
+  let editando = null;
+  let emojiEscolhido = EMOJIS[0];
+
+  function desenharEmojis() {
+    $('#emojis').innerHTML = EMOJIS.map(e =>
+      `<button type="button" class="emoji-op ${e === emojiEscolhido ? 'sel' : ''}" data-e="${e}">${e}</button>`).join('');
+    $$('#emojis .emoji-op').forEach(b => b.addEventListener('click', () => {
+      emojiEscolhido = b.dataset.e;
+      desenharEmojis();
+    }));
+  }
+
+  function abrirFormulario(id) {
+    editando = id ? Dados.produto(id) : null;
+    $('#titulo-form').textContent = editando ? 'Mudar produto' : 'Novo produto';
+    $('#campo-nome').value = editando ? editando.nome : '';
+    $('#campo-preco').value = editando ? String(editando.preco.toFixed(2)).replace('.', ',') : '';
+    $('#campo-validade').value = editando ? (editando.validade || '') : '';
+    emojiEscolhido = editando ? (editando.emoji || EMOJIS[0]) : EMOJIS[0];
+    $('#btn-apagar').hidden = !editando;
+    desenharEmojis();
+    dlgProduto.showModal();
+  }
+
+  $('#btn-novo-produto').addEventListener('click', () => abrirFormulario(null));
+  $('#btn-cancelar').addEventListener('click', () => dlgProduto.close());
+  $('#btn-apagar').addEventListener('click', () => {
+    if (!editando) return;
+    if (!confirm(`Apagar "${editando.nome}"?`)) return;
+    Dados.apagarProduto(editando.id);
+    dlgProduto.close();
+    desenharProdutos();
+    avisar('Produto apagado 🗑️');
+  });
+
+  $('#form-produto').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const nome = $('#campo-nome').value.trim();
+    const preco = Dados.lerPreco($('#campo-preco').value);
+    if (!nome) { avisar('Escreva o nome do produto ✏️', 'ruim'); return; }
+    if (!Number.isFinite(preco)) { avisar('O preço precisa ser um número, ex.: 2,50', 'ruim'); return; }
+    const p = Object.assign({}, editando || {}, {
+      nome, preco, validade: $('#campo-validade').value || '', emoji: emojiEscolhido,
+    });
+    Dados.salvarProduto(p);
+    dlgProduto.close();
+    desenharProdutos();
+    somOk();
+    avisar(editando ? 'Produto alterado ✅' : 'Produto cadastrado ✅', 'bom');
+  });
+
+  /* ---------- Venda ---------- */
+  let carrinho = []; // { id, nome, emoji, preco, qtd }
+
+  function totalCarrinho() {
+    return Math.round(carrinho.reduce((s, i) => s + i.preco * i.qtd, 0) * 100) / 100;
+  }
+
+  function adicionarAoCarrinho(p) {
+    const item = carrinho.find(i => i.id === p.id);
+    if (item) item.qtd++;
+    else carrinho.push({ id: p.id, nome: p.nome, emoji: p.emoji, preco: p.preco, qtd: 1 });
+    desenharCarrinho(p.id);
+    if (Dados.vencido(p)) {
+      somErro();
+      avisar(`⚠️ ${p.nome} está vencido!`, 'ruim');
+    } else {
+      somOk();
+      avisar(`${p.emoji || '🛒'} ${p.nome} — ${Dados.moeda(p.preco)}`, 'bom');
+    }
+  }
+
+  function desenharCarrinho(destacar) {
+    $('#carrinho').innerHTML = carrinho.map(i => `
+      <li class="item ${i.id === destacar ? 'novo' : ''}">
+        <span class="emoji-produto">${esc(i.emoji || '🛒')}</span>
+        <span class="nome">${esc(i.nome)}<small>${Dados.moeda(i.preco)} cada</small></span>
+        <span class="qtd">
+          <button class="mini" data-menos="${i.id}" aria-label="Menos">➖</button>
+          <b>${i.qtd}</b>
+          <button class="mini" data-mais="${i.id}" aria-label="Mais">➕</button>
+        </span>
+        <span class="subtotal">${Dados.moeda(i.preco * i.qtd)}</span>
+      </li>`).join('');
+    $('#carrinho-vazio').hidden = carrinho.length > 0;
+    $('#total-venda').textContent = Dados.moeda(totalCarrinho());
+    $('#btn-finalizar').disabled = carrinho.length === 0;
+    $$('[data-mais]').forEach(b => b.addEventListener('click', () => {
+      carrinho.find(i => i.id === b.dataset.mais).qtd++;
+      desenharCarrinho();
+    }));
+    $$('[data-menos]').forEach(b => b.addEventListener('click', () => {
+      const item = carrinho.find(i => i.id === b.dataset.menos);
+      item.qtd--;
+      if (item.qtd <= 0) carrinho = carrinho.filter(i => i !== item);
+      desenharCarrinho();
+    }));
+    const novo = $('#carrinho .item.novo');
+    if (novo) novo.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function aoLerNaVenda(texto) {
+    if (texto.startsWith(Dados.PREFIXO_PRODUTO)) {
+      const p = Dados.produto(texto.slice(Dados.PREFIXO_PRODUTO.length));
+      if (p) adicionarAoCarrinho(p);
+      else { somErro(); avisar('Esse produto não está cadastrado 🤔', 'ruim'); }
+    } else if (Pagamento.reconhecer(texto)) {
+      if (carrinho.length) { avisar('Primeiro toque em Finalizar venda 💳'); }
+      else { somErro(); avisar('O carrinho está vazio 🧺', 'ruim'); }
+    } else {
+      somErro();
+      avisar('Esse QR code não é do mercadinho 🤔', 'ruim');
+    }
+  }
+
+  $('#btn-limpar-carrinho').addEventListener('click', () => {
+    if (carrinho.length && !confirm('Tirar tudo do carrinho?')) return;
+    carrinho = [];
+    leitores.vender.esquecerUltimo();
+    desenharCarrinho();
+  });
+
+  const dlgEscolher = $('#dlg-escolher');
+  $('#btn-escolher-produto').addEventListener('click', () => {
+    const lista = Dados.produtos();
+    $('#grade-escolher').innerHTML = lista.length
+      ? lista.map(p => `<button class="produto" data-id="${p.id}">${cartaoProduto(p)}</button>`).join('')
+      : '<p class="vazio">Cadastre produtos primeiro 🍎</p>';
+    $$('#grade-escolher .produto').forEach(b => b.addEventListener('click', () => {
+      adicionarAoCarrinho(Dados.produto(b.dataset.id));
+      dlgEscolher.close();
+    }));
+    dlgEscolher.showModal();
+  });
+  $('#btn-fechar-escolher').addEventListener('click', () => dlgEscolher.close());
+
+  $('#btn-finalizar').addEventListener('click', () => {
+    if (!carrinho.length) return;
+    $('#valor-pagar').textContent = Dados.moeda(totalCarrinho());
+    irPara('pagar');
+  });
+
+  /* ---------- Pagamento ---------- */
+  let pagando = false;
+  function pagar(forma) {
+    if (pagando || !carrinho.length) return;
+    pagando = true;
+    leitores.pagar.desligar();
+    const total = totalCarrinho();
+    const info = Pagamento.FORMAS[forma];
+    Dados.registrarVenda({ itens: carrinho, total, forma });
+    $('#texto-aprovado').innerHTML =
+      `<span class="forma-aprovada" style="background:${info.cor}">${info.emoji} ${info.nome}</span><br>${Dados.moeda(total)}`;
+    somFesta();
+    falar(`${info.frase} ${Dados.moeda(total).replace('R$', '')} reais. Obrigado pela compra!`);
+    $('#dlg-aprovado').showModal();
+  }
+
+  function aoLerNoPagamento(texto) {
+    const forma = Pagamento.reconhecer(texto);
+    if (forma) pagar(forma);
+    else if (texto.startsWith(Dados.PREFIXO_PRODUTO)) { somErro(); avisar('Isso é um produto. Mostre o cartão de pagamento 💳', 'ruim'); }
+    else { somErro(); avisar('Cartão não reconhecido 🤔', 'ruim'); }
+  }
+
+  $$('[data-pagar]').forEach(b => b.addEventListener('click', () => pagar(b.dataset.pagar)));
+  $('#btn-voltar-pagar').addEventListener('click', () => irPara('vender'));
+  $('#btn-nova-venda').addEventListener('click', () => {
+    $('#dlg-aprovado').close();
+  });
+  $('#dlg-aprovado').addEventListener('close', () => {
+    carrinho = [];
+    pagando = false;
+    leitores.vender.esquecerUltimo();
+    irPara('vender');
+  });
+
+  /* ---------- Impressão ---------- */
+  function svgQR(texto) {
+    const qr = qrcode(0, 'M');
+    qr.addData(texto);
+    qr.make();
+    return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  }
+
+  function desenharImpressao() {
+    const partes = [];
+    if ($('#imp-produtos').checked) {
+      const lista = Dados.produtos();
+      partes.push('<h3 class="titulo-imp">Etiquetas dos produtos</h3>');
+      partes.push(lista.length
+        ? '<div class="etiquetas">' + lista.map(p => `
+          <div class="etiqueta">
+            <div class="qr">${svgQR(Dados.textoQRProduto(p))}</div>
+            <div class="info">
+              <div class="nome">${esc(p.emoji || '')} ${esc(p.nome)}</div>
+              <div class="preco">${Dados.moeda(p.preco)}</div>
+              ${p.validade ? `<div class="validade">Validade: ${Dados.formatarData(p.validade)}</div>` : ''}
+            </div>
+          </div>`).join('') + '</div>'
+        : '<p class="vazio">Nenhum produto cadastrado ainda.</p>');
+    }
+    if ($('#imp-cartoes').checked) {
+      partes.push('<h3 class="titulo-imp">Cartões de pagamento</h3><div class="cartoes">' +
+        Object.entries(Pagamento.FORMAS).map(([cod, f]) => `
+          <div class="cartao" style="--cor:${f.cor}">
+            <div class="cartao-topo"><span>${esc(Dados.loja)}</span><span class="chip"></span></div>
+            <div class="cartao-meio">
+              <div class="qr">${svgQR(Dados.textoQRPagamento(cod))}</div>
+              <div class="cartao-nome">${f.emoji}<br>${f.nome}</div>
+            </div>
+          </div>`).join('') + '</div>');
+    }
+    $('#area-impressao').innerHTML = partes.join('');
+  }
+  $('#imp-produtos').addEventListener('change', desenharImpressao);
+  $('#imp-cartoes').addEventListener('change', desenharImpressao);
+  $('#btn-imprimir').addEventListener('click', () => window.print());
+
+  /* ---------- Caixa ---------- */
+  function desenharCaixa() {
+    const vendas = Dados.vendas();
+    const total = vendas.reduce((s, v) => s + v.total, 0);
+    const porForma = {};
+    vendas.forEach(v => { porForma[v.forma] = (porForma[v.forma] || 0) + v.total; });
+    $('#resumo-caixa').innerHTML = `
+      <div class="bloco grande"><span>Total vendido</span><b>${Dados.moeda(total)}</b><small>${vendas.length} venda(s)</small></div>
+      ${Object.entries(Pagamento.FORMAS).map(([c, f]) => `
+        <div class="bloco" style="--cor:${f.cor}"><span>${f.emoji} ${f.nome}</span><b>${Dados.moeda(porForma[c] || 0)}</b></div>`).join('')}`;
+    $('#lista-vendas').innerHTML = vendas.map(v => {
+      const f = Pagamento.FORMAS[v.forma] || { emoji: '', nome: v.forma };
+      const quando = new Date(v.data).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const itens = v.itens.map(i => `${i.qtd}× ${esc(i.emoji || '')} ${esc(i.nome)}`).join(', ');
+      return `<li><span class="quando">${quando}</span><span class="itens">${itens}</span>
+        <span class="forma-venda">${f.emoji} ${f.nome}</span><b>${Dados.moeda(v.total)}</b></li>`;
+    }).join('') || '<li class="vazio">Nenhuma venda ainda.</li>';
+    $('#campo-loja').value = Dados.loja;
+  }
+
+  $('#campo-loja').addEventListener('change', e => { Dados.loja = e.target.value.trim(); avisar('Nome da loja salvo ✅'); });
+  $('#btn-zerar-caixa').addEventListener('click', () => {
+    if (!confirm('Apagar todas as vendas do caixa?')) return;
+    Dados.zerarVendas();
+    desenharCaixa();
+  });
+  $('#btn-backup').addEventListener('click', () => {
+    const blob = new Blob([Dados.exportar()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mercadinho-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('#arquivo-backup').addEventListener('change', async e => {
+    const arq = e.target.files[0];
+    if (!arq) return;
+    try {
+      Dados.importar(await arq.text());
+      avisar('Dados restaurados ✅', 'bom');
+      desenharCaixa();
+    } catch (err) {
+      avisar('Não consegui ler esse arquivo 😕', 'ruim');
+    }
+    e.target.value = '';
+  });
+
+  /* ---------- Início ---------- */
+  leitores.vender = new Leitor($('#leitor-venda'), aoLerNaVenda);
+  leitores.pagar = new Leitor($('#leitor-pagar'), aoLerNoPagamento);
+  $('#nome-loja').textContent = Dados.loja;
+
+  // Desliga a câmera quando o app vai para o fundo (economiza bateria).
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) Object.values(leitores).forEach(l => l.desligar());
+    else if ($('#tela-vender').classList.contains('ativa')) leitores.vender.ligar();
+    else if ($('#tela-pagar').classList.contains('ativa')) leitores.pagar.ligar();
+  });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+  }
+})();
