@@ -283,3 +283,5 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 @media print {
   .abas, .barra-etiquetas, .aba-conteudo > .dica, .etiqueta .marca { display: none !important; }
 }
+
+.opcao.incluir { display: inline-block; margin-top: 12px; font-size: 18px; }

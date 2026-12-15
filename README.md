@@ -54,15 +54,15 @@ Os cartões de pagamento saem no tamanho de um cartão de banco de verdade. Dica
 Se um produto mudar de nome ou preço, **não precisa imprimir de novo**: o QR code guarda só o código do produto, e o app busca o nome e o preço atuais.
 Se o produto for apagado e cadastrado de novo, aí sim é preciso imprimir a etiqueta nova.
 
-### Mandar as etiquetas pelo WhatsApp
+### Mandar um PDF pelo WhatsApp
 
-Na tela **Imprimir**, toque em 📲 **Enviar etiquetas pelo WhatsApp**. O app monta uma imagem do tamanho de uma folha A4
-(18 etiquetas por folha) e abre o compartilhar do tablet: é só escolher o WhatsApp e o contato.
-Do outro lado, basta abrir a imagem e imprimir em tamanho A4.
+Na aba **🏷️ Etiquetas dos produtos**, escolha as etiquetas (cada uma tem um ✅, ou use **✅ Todas** / **⬜ Nenhuma**)
+e toque em 📲 **Enviar PDF pelo WhatsApp**. O app monta um PDF A4 (18 etiquetas por folha) e abre o compartilhar
+do tablet: é só escolher o WhatsApp e o contato. Do outro lado, basta abrir o PDF e imprimir.
 
-A tela **Imprimir** tem duas abas: **🏷️ Etiquetas dos produtos** e **💳 Cartões de pagamento**, cada uma com a sua impressão.
-Nas etiquetas, cada uma tem um ✅: toque para escolher quais vão para a folha (ou use **✅ Todas** / **⬜ Nenhuma**). O botão mostra quantas serão enviadas.
-Se o tablet não tiver o compartilhar, a imagem é salva nos downloads.
+Com **Colocar os cartões de pagamento no PDF** marcado, o PDF ganha mais uma folha com 2 cartões de cada (Pix, Crédito e Débito).
+Na aba **💳 Cartões de pagamento** também tem um botão para mandar só os cartões.
+Se o tablet não tiver o compartilhar, o PDF é salvo nos downloads.
 
 ## Cópia de segurança
 
@@ -79,7 +79,7 @@ css/style.css         visual
 js/dados.js           tabela de preços e vendas (localStorage) e formato dos QR codes
 js/leitor.js          leitor de QR pela câmera (BarcodeDetector nativo ou jsQR)
 js/pagamento.js       formas de pagamento (aqui entra o NFC no futuro)
-js/folha.js           folha A4 de etiquetas em imagem para enviar pelo WhatsApp
+js/folha.js           PDF A4 com etiquetas e cartões para enviar pelo WhatsApp
 js/app.js             regras das telas
 sw.js                 funciona offline (service worker)
 vendor/               qrcode-generator (MIT) e jsQR (Apache-2.0)
