@@ -270,3 +270,16 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .nfc-onda { font-size: 90px; animation: balanca 1s infinite alternate; }
 @keyframes balanca { to { transform: scale(1.15); } }
 #nfc-testar { margin-top: 30px; }
+
+/* Abas da tela Imprimir */
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.aba { border: 4px solid transparent; border-radius: var(--raio); padding: 16px; font-size: 22px; font-weight: 800; background: #fff; box-shadow: 0 5px 0 #f0dfca; }
+.aba.sel { border-color: var(--laranja); background: #ffe1d6; }
+.barra-etiquetas { display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.barra-etiquetas .botao { font-size: 18px; padding: 10px 16px; }
+.contador { font-weight: 800; font-size: 20px; }
+.etiqueta { position: relative; }
+.etiqueta .marca { position: absolute; top: -12px; right: -8px; font-size: 26px; }
+@media print {
+  .abas, .barra-etiquetas, .aba-conteudo > .dica, .etiqueta .marca { display: none !important; }
+}

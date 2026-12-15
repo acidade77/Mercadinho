@@ -145,15 +145,28 @@
       <h2>🖨️ Imprimir</h2>
       <button class="botao acao" id="btn-imprimir">🖨️ Imprimir</button>
     </header>
-    <div class="opcoes-impressao">
-      <label class="opcao"><input type="checkbox" id="imp-produtos" checked> Etiquetas dos produtos</label>
-      <label class="opcao"><input type="checkbox" id="imp-cartoes" checked> Cartões de pagamento</label>
+    <div class="abas">
+      <button class="aba sel" data-aba="produtos">🏷️ Etiquetas dos produtos</button>
+      <button class="aba" data-aba="cartoes">💳 Cartões de pagamento</button>
     </div>
-    <div class="enviar-etiquetas">
-      <button class="botao whats" id="btn-whatsapp">📲 Enviar etiquetas pelo WhatsApp</button>
-      <p class="dica">Toque numa etiqueta para tirar ou colocar ela na folha.</p>
+
+    <div id="aba-produtos" class="aba-conteudo">
+      <div class="barra-etiquetas">
+        <button class="botao cinza" id="btn-todas">✅ Todas</button>
+        <button class="botao cinza" id="btn-nenhuma">⬜ Nenhuma</button>
+        <span id="contador-etiquetas" class="contador"></span>
+      </div>
+      <p class="dica">Toque nas etiquetas para escolher quais vão para a folha.</p>
+      <div class="enviar-etiquetas">
+        <button class="botao whats" id="btn-whatsapp">📲 Enviar pelo WhatsApp</button>
+      </div>
+      <div id="area-etiquetas" class="area-impressao"></div>
     </div>
-    <div id="area-impressao" class="area-impressao"></div>
+
+    <div id="aba-cartoes" class="aba-conteudo" hidden>
+      <p class="dica">Imprima, recorte e cole em papelão. Dica: dá para colar um adesivo NFC atrás de cada cartão.</p>
+      <div id="area-cartoes" class="area-impressao"></div>
+    </div>
   </section>
 
   <!-- ======== CARTÕES NFC ======== -->

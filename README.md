@@ -48,7 +48,7 @@ Depois de aberto uma vez, o app funciona sem internet.
 
 ## Imprimir as etiquetas e os cartões
 
-Na tela **Imprimir**, toque em 🖨️ **Imprimir**. Dá para mandar direto para a impressora ou salvar em PDF.
+Na tela **Imprimir**, escolha a aba e toque em 🖨️ **Imprimir**. Dá para mandar direto para a impressora ou salvar em PDF.
 Os cartões de pagamento saem no tamanho de um cartão de banco de verdade. Dica: cole em papelão ou plastifique. 💳
 
 Se um produto mudar de nome ou preço, **não precisa imprimir de novo**: o QR code guarda só o código do produto, e o app busca o nome e o preço atuais.
@@ -60,7 +60,8 @@ Na tela **Imprimir**, toque em 📲 **Enviar etiquetas pelo WhatsApp**. O app mo
 (18 etiquetas por folha) e abre o compartilhar do tablet: é só escolher o WhatsApp e o contato.
 Do outro lado, basta abrir a imagem e imprimir em tamanho A4.
 
-Para mandar só algumas etiquetas (por exemplo, só os produtos novos), toque nas que **não** quer: elas ficam apagadinhas e não vão na folha.
+A tela **Imprimir** tem duas abas: **🏷️ Etiquetas dos produtos** e **💳 Cartões de pagamento**, cada uma com a sua impressão.
+Nas etiquetas, cada uma tem um ✅: toque para escolher quais vão para a folha (ou use **✅ Todas** / **⬜ Nenhuma**). O botão mostra quantas serão enviadas.
 Se o tablet não tiver o compartilhar, a imagem é salva nos downloads.
 
 ## Cópia de segurança

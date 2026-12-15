@@ -396,47 +396,69 @@
     return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   }
 
+  let abaImpressao = 'produtos';
+
   function desenharImpressao() {
-    const partes = [];
-    if ($('#imp-produtos').checked) {
-      const lista = Dados.produtos();
-      partes.push('<h3 class="titulo-imp">Etiquetas dos produtos</h3>');
-      partes.push(lista.length
-        ? '<div class="etiquetas">' + lista.map(p => `
-          <div class="etiqueta ${foraDaFolha.has(p.id) ? 'fora' : ''}" data-id="${p.id}">
-            <div class="qr">${svgQR(Dados.textoQRProduto(p))}</div>
-            <div class="info">
-              <div class="nome">${esc(p.emoji || '')} ${esc(p.nome)}</div>
-              <div class="preco">${Dados.moeda(p.preco)}</div>
-              ${p.validade ? `<div class="validade">Validade: ${Dados.formatarData(p.validade)}</div>` : ''}
-            </div>
-          </div>`).join('') + '</div>'
-        : '<p class="vazio">Nenhum produto cadastrado ainda.</p>');
-    }
-    if ($('#imp-cartoes').checked) {
-      partes.push('<h3 class="titulo-imp">Cartões de pagamento</h3><div class="cartoes">' +
-        Object.entries(Pagamento.FORMAS).map(([cod, f]) => `
-          <div class="cartao" style="--cor:${f.cor}">
-            <div class="cartao-topo"><span>${esc(Dados.loja)}</span><span class="chip"></span></div>
-            <div class="cartao-meio">
-              <div class="qr">${svgQR(Dados.textoQRPagamento(cod))}</div>
-              <div class="cartao-nome">${f.emoji}<br>${f.nome}</div>
-            </div>
-          </div>`).join('') + '</div>');
-    }
-    $('#area-impressao').innerHTML = partes.join('');
-    $$('#area-impressao .etiqueta').forEach(e => e.addEventListener('click', () => {
+    $$('.aba').forEach(b => b.classList.toggle('sel', b.dataset.aba === abaImpressao));
+    $('#aba-produtos').hidden = abaImpressao !== 'produtos';
+    $('#aba-cartoes').hidden = abaImpressao !== 'cartoes';
+    $('#btn-imprimir').textContent = abaImpressao === 'produtos' ? '🖨️ Imprimir etiquetas' : '🖨️ Imprimir cartões';
+    if (abaImpressao === 'produtos') desenharEtiquetas(); else desenharCartoes();
+  }
+
+  function desenharEtiquetas() {
+    const lista = Dados.produtos();
+    $('#area-etiquetas').innerHTML = lista.length
+      ? '<div class="etiquetas">' + lista.map(p => `
+        <div class="etiqueta ${foraDaFolha.has(p.id) ? 'fora' : ''}" data-id="${p.id}">
+          <span class="marca">${foraDaFolha.has(p.id) ? '⬜' : '✅'}</span>
+          <div class="qr">${svgQR(Dados.textoQRProduto(p))}</div>
+          <div class="info">
+            <div class="nome">${esc(p.emoji || '')} ${esc(p.nome)}</div>
+            <div class="preco">${Dados.moeda(p.preco)}</div>
+            ${p.validade ? `<div class="validade">Validade: ${Dados.formatarData(p.validade)}</div>` : ''}
+          </div>
+        </div>`).join('') + '</div>'
+      : '<p class="vazio">Nenhum produto cadastrado ainda.</p>';
+    $$('#area-etiquetas .etiqueta').forEach(e => e.addEventListener('click', () => {
       const id = e.dataset.id;
       if (foraDaFolha.has(id)) foraDaFolha.delete(id); else foraDaFolha.add(id);
       e.classList.toggle('fora', foraDaFolha.has(id));
-      $('#btn-whatsapp').disabled = !etiquetasEscolhidas().length;
+      e.querySelector('.marca').textContent = foraDaFolha.has(id) ? '⬜' : '✅';
+      atualizarContador();
     }));
-    $('#btn-whatsapp').disabled = !etiquetasEscolhidas().length;
+    atualizarContador();
+  }
+
+  function atualizarContador() {
+    const total = Dados.produtos().length;
+    const n = etiquetasEscolhidas().length;
+    $('#contador-etiquetas').textContent = total ? `${n} de ${total} escolhida${n === 1 ? '' : 's'}` : '';
+    $('#btn-whatsapp').disabled = n === 0;
+    $('#btn-whatsapp').textContent = n === 1 ? '📲 Enviar 1 etiqueta pelo WhatsApp' : `📲 Enviar ${n} etiquetas pelo WhatsApp`;
+    $('#btn-imprimir').disabled = abaImpressao === 'produtos' && n === 0;
+  }
+
+  function desenharCartoes() {
+    $('#btn-imprimir').disabled = false;
+    $('#area-cartoes').innerHTML = '<div class="cartoes">' +
+      Object.entries(Pagamento.FORMAS).map(([cod, f]) => `
+        <div class="cartao" style="--cor:${f.cor}">
+          <div class="cartao-topo"><span>${esc(Dados.loja)}</span><span class="chip"></span></div>
+          <div class="cartao-meio">
+            <div class="qr">${svgQR(Dados.textoQRPagamento(cod))}</div>
+            <div class="cartao-nome">${f.emoji}<br>${f.nome}</div>
+          </div>
+        </div>`).join('') + '</div>';
   }
 
   function etiquetasEscolhidas() {
     return Dados.produtos().filter(p => !foraDaFolha.has(p.id));
   }
+
+  $$('.aba').forEach(b => b.addEventListener('click', () => { abaImpressao = b.dataset.aba; desenharImpressao(); }));
+  $('#btn-todas').addEventListener('click', () => { foraDaFolha.clear(); desenharEtiquetas(); });
+  $('#btn-nenhuma').addEventListener('click', () => { Dados.produtos().forEach(p => foraDaFolha.add(p.id)); desenharEtiquetas(); });
 
   $('#btn-whatsapp').addEventListener('click', async () => {
     const lista = etiquetasEscolhidas();
@@ -452,8 +474,6 @@
     }
     botao.disabled = false;
   });
-  $('#imp-produtos').addEventListener('change', desenharImpressao);
-  $('#imp-cartoes').addEventListener('change', desenharImpressao);
   $('#btn-imprimir').addEventListener('click', () => window.print());
 
   /* ---------- Caixa ---------- */
