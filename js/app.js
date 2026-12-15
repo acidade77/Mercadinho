@@ -435,7 +435,7 @@
     const n = etiquetasEscolhidas().length;
     $('#contador-etiquetas').textContent = total ? `${n} de ${total} escolhida${n === 1 ? '' : 's'}` : '';
     $('#btn-whatsapp').disabled = n === 0;
-    $('#btn-whatsapp').textContent = n === 1 ? '📲 Enviar 1 etiqueta pelo WhatsApp' : `📲 Enviar ${n} etiquetas pelo WhatsApp`;
+    $('#btn-whatsapp').textContent = n === 1 ? '📲 Enviar PDF com 1 etiqueta pelo WhatsApp' : `📲 Enviar PDF com ${n} etiquetas pelo WhatsApp`;
     $('#btn-imprimir').disabled = abaImpressao === 'produtos' && n === 0;
   }
 
@@ -460,20 +460,26 @@
   $('#btn-todas').addEventListener('click', () => { foraDaFolha.clear(); desenharEtiquetas(); });
   $('#btn-nenhuma').addEventListener('click', () => { Dados.produtos().forEach(p => foraDaFolha.add(p.id)); desenharEtiquetas(); });
 
-  $('#btn-whatsapp').addEventListener('click', async () => {
-    const lista = etiquetasEscolhidas();
-    if (!lista.length) { avisar('Escolha pelo menos uma etiqueta', 'ruim'); return; }
-    const botao = $('#btn-whatsapp');
+  async function enviarPdf(botao, produtos, cartoes) {
+    if (!produtos.length && !cartoes) { avisar('Escolha pelo menos uma etiqueta', 'ruim'); return; }
+    const texto = botao.textContent;
     botao.disabled = true;
+    botao.textContent = '⏳ Montando o PDF…';
     try {
-      const r = await Folha.compartilhar(lista);
-      if (r === 'baixado') avisar('Imagem das etiquetas salva no tablet 📥', 'bom');
+      const r = await Folha.compartilhar(produtos, { cartoes });
+      if (r === 'baixado') avisar('PDF salvo no tablet 📥', 'bom');
     } catch (e) {
       console.error(e);
-      avisar('Não consegui montar as etiquetas 😕', 'ruim');
+      avisar('Não consegui montar o PDF 😕', 'ruim');
     }
+    botao.textContent = texto;
     botao.disabled = false;
-  });
+  }
+
+  $('#btn-whatsapp').addEventListener('click', () =>
+    enviarPdf($('#btn-whatsapp'), etiquetasEscolhidas(), $('#pdf-com-cartoes').checked));
+  $('#btn-whatsapp-cartoes').addEventListener('click', () =>
+    enviarPdf($('#btn-whatsapp-cartoes'), [], true));
   $('#btn-imprimir').addEventListener('click', () => window.print());
 
   /* ---------- Caixa ---------- */
