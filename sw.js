@@ -1,8 +1,8 @@
 /* Guarda o app no tablet para funcionar sem internet. */
-const VERSAO = 'mercadinho-v1';
+const VERSAO = 'mercadinho-v2';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/dados.js', 'js/leitor.js', 'js/pagamento.js', 'js/app.js',
+  'js/dados.js', 'js/leitor.js', 'js/pagamento.js', 'js/folha.js', 'js/app.js',
   'vendor/qrcode.js', 'vendor/jsQR.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];

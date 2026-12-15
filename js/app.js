@@ -257,6 +257,7 @@
   });
 
   /* ---------- Impressão ---------- */
+  const foraDaFolha = new Set(); // etiquetas que a criança tirou da folha
   function svgQR(texto) {
     const qr = qrcode(0, 'M');
     qr.addData(texto);
@@ -271,7 +272,7 @@
       partes.push('<h3 class="titulo-imp">Etiquetas dos produtos</h3>');
       partes.push(lista.length
         ? '<div class="etiquetas">' + lista.map(p => `
-          <div class="etiqueta">
+          <div class="etiqueta ${foraDaFolha.has(p.id) ? 'fora' : ''}" data-id="${p.id}">
             <div class="qr">${svgQR(Dados.textoQRProduto(p))}</div>
             <div class="info">
               <div class="nome">${esc(p.emoji || '')} ${esc(p.nome)}</div>
@@ -293,7 +294,33 @@
           </div>`).join('') + '</div>');
     }
     $('#area-impressao').innerHTML = partes.join('');
+    $$('#area-impressao .etiqueta').forEach(e => e.addEventListener('click', () => {
+      const id = e.dataset.id;
+      if (foraDaFolha.has(id)) foraDaFolha.delete(id); else foraDaFolha.add(id);
+      e.classList.toggle('fora', foraDaFolha.has(id));
+      $('#btn-whatsapp').disabled = !etiquetasEscolhidas().length;
+    }));
+    $('#btn-whatsapp').disabled = !etiquetasEscolhidas().length;
   }
+
+  function etiquetasEscolhidas() {
+    return Dados.produtos().filter(p => !foraDaFolha.has(p.id));
+  }
+
+  $('#btn-whatsapp').addEventListener('click', async () => {
+    const lista = etiquetasEscolhidas();
+    if (!lista.length) { avisar('Escolha pelo menos uma etiqueta', 'ruim'); return; }
+    const botao = $('#btn-whatsapp');
+    botao.disabled = true;
+    try {
+      const r = await Folha.compartilhar(lista);
+      if (r === 'baixado') avisar('Imagem das etiquetas salva no tablet 📥', 'bom');
+    } catch (e) {
+      console.error(e);
+      avisar('Não consegui montar as etiquetas 😕', 'ruim');
+    }
+    botao.disabled = false;
+  });
   $('#imp-produtos').addEventListener('change', desenharImpressao);
   $('#imp-cartoes').addEventListener('change', desenharImpressao);
   $('#btn-imprimir').addEventListener('click', () => window.print());

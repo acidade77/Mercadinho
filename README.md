@@ -54,6 +54,15 @@ Os cartões de pagamento saem no tamanho de um cartão de banco de verdade. Dica
 Se um produto mudar de nome ou preço, **não precisa imprimir de novo**: o QR code guarda só o código do produto, e o app busca o nome e o preço atuais.
 Se o produto for apagado e cadastrado de novo, aí sim é preciso imprimir a etiqueta nova.
 
+### Mandar as etiquetas pelo WhatsApp
+
+Na tela **Imprimir**, toque em 📲 **Enviar etiquetas pelo WhatsApp**. O app monta uma imagem do tamanho de uma folha A4
+(18 etiquetas por folha) e abre o compartilhar do tablet: é só escolher o WhatsApp e o contato.
+Do outro lado, basta abrir a imagem e imprimir em tamanho A4.
+
+Para mandar só algumas etiquetas (por exemplo, só os produtos novos), toque nas que **não** quer: elas ficam apagadinhas e não vão na folha.
+Se o tablet não tiver o compartilhar, a imagem é salva nos downloads.
+
 ## Cópia de segurança
 
 Os dados ficam no navegador do tablet. Se limpar os dados do Chrome ou trocar de tablet, eles se perdem.
@@ -69,6 +78,7 @@ css/style.css         visual
 js/dados.js           tabela de preços e vendas (localStorage) e formato dos QR codes
 js/leitor.js          leitor de QR pela câmera (BarcodeDetector nativo ou jsQR)
 js/pagamento.js       formas de pagamento (aqui entra o NFC no futuro)
+js/folha.js           folha A4 de etiquetas em imagem para enviar pelo WhatsApp
 js/app.js             regras das telas
 sw.js                 funciona offline (service worker)
 vendor/               qrcode-generator (MIT) e jsQR (Apache-2.0)

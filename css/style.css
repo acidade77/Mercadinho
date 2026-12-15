@@ -235,3 +235,13 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   .titulo-imp { font-size: 14pt; }
   @page { margin: 10mm; }
 }
+
+/* Enviar etiquetas pelo WhatsApp */
+.enviar-etiquetas { text-align: center; margin-bottom: 16px; }
+.botao.whats { background: #25d366; color: #fff; font-size: 24px; padding: 16px 28px; }
+.etiqueta { cursor: pointer; transition: opacity .2s; }
+.etiqueta.fora { opacity: .3; }
+@media print {
+  .enviar-etiquetas { display: none !important; }
+  .etiqueta.fora { display: none !important; }
+}
